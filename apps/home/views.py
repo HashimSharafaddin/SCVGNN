@@ -80,8 +80,8 @@ def pages(request):
         context['segment'] = load_template
 
 
-        # html_template = loader.get_template('home/' + load_template)
-        # return HttpResponse(html_template.render(context, request))
+        html_template = loader.get_template('home/' + load_template)
+        return HttpResponse(html_template.render(context, request))
 
     except template.TemplateDoesNotExist:
 
@@ -153,15 +153,8 @@ def handle_scan_logic(request, u_id):
 
         else:
             scan_result = 'No contract content provided'
-
-        # Clear form after success
     else:
         scan_result = 'Form is invalid'
-
-    #     {
-    #     'form': form,
-    #     'scan_result': scan_result
-    # }
 
     return scan_result
 
@@ -169,8 +162,8 @@ def handle_scan_logic(request, u_id):
 @login_required(login_url="/login/")
 def show_scan_results(request):
     res_param = request.GET.get('result')  # Get the result from the query parameter
-    if res_param is None:
-        return redirect('scan_page')
+    if res_param is None or res_param == '':
+        return redirect('/scan')
 
     scan_result = ContractScanReport.objects.get(id=res_param)  # Get all invoices
     return render(request, 'home/scan_result.html', {'scan_result': scan_result})

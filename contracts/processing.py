@@ -127,25 +127,23 @@ def scan_file(name, mode, file_path, contract_content, usrId):
     contract_name = name
     file_name = None
     contract_content_text = None
-    # status = 0
     vulnerability_found = ''
     vulnerability_count = 0
     report = ''
-    # contract_type = mode
-
     # 'security_score',
     # 'threat_score',
 
     if mode == 1:
         if contract_content is None:
-            message = "Paste the contract's raw bytecode: "
+            message = "Paste the contract's raw bytecode "
             return None, message
         else:
-            bytecode = contract_content
             contract_content_text = contract_content
+            bytecode = compile_solidity_to_bytecode(contract_content)
+            print(contract_content)
     elif mode == 2:
         if file_path is None:
-            message = "enter the contract's raw bytecode: "
+            message = "Upload the contract's .sol file "
             return None, message
         else:
             file_name = file_path
@@ -153,7 +151,9 @@ def scan_file(name, mode, file_path, contract_content, usrId):
             with open(path, 'r') as f:
                 source_code = f.read()
             contract_content_text = source_code
+            print(source_code)
             bytecode = compile_solidity_to_bytecode(source_code)
+            print(bytecode)
     else:
         message = "Paste the contract's raw bytecode: "
         return None, message

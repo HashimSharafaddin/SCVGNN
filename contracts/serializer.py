@@ -38,8 +38,8 @@ class SaveReportSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if self.initial_data.get('contract_name') is None:
             raise serializers.ValidationError({"reportDetections": "contract name is required."})
-        elif self.initial_data.get('contract_file_name') is None:
-            raise serializers.ValidationError({"reportText": "contract_file_name is required."})
+        # elif self.initial_data.get('contract_file_name') is None:
+        #     raise serializers.ValidationError({"reportText": "contract_file_name is required."})
         return attrs
 
 

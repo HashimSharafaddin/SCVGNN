@@ -75,20 +75,20 @@ class articles_data:
         {
             "title": "title1",
             "body": "body1",
-            "image": "/static/assets/img/pages/overview.jpg",
+            "image": "/static/assets/img/project-images/app_icon.svg",
             "link": "#",
         },
         {
             "title": "title2",
             "body": "body2",
-            "image": "/static/assets/img/pages/overview.jpg",
+            "image":  "/static/assets/img/project-images/app_icon.svg",
             "link": "#",
 
         },
         {
             "title": "title3",
             "body": "body3",
-            "image": "/static/assets/img/pages/overview.jpg",
+            "image":  "/static/assets/img/project-images/app_icon.png",
             "link": "#",
         },
         {

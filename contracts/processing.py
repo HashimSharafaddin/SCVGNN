@@ -1,0 +1,276 @@
+import torch
+import numpy as np
+import re
+
+from gensim.models import Word2Vec
+from nltk.tokenize import word_tokenize
+from torch_geometric.data import Data
+from torch_geometric.loader import DataLoader
+from solcx import compile_source, install_solc, set_solc_version
+
+from contracts.GraphNN import GNN
+from evm_cfg_builder.cfg import CFG
+
+# === Load Pre-trained Models ===
+from contracts.serializer import SaveReportSerializer
+
+modelWord2Vec = Word2Vec.load("models/word2vec_opcode_16.bin")
+
+badrandomness_check = GNN(hidden_channels=64)
+reentrancy_check = GNN(hidden_channels=64)
+# badrandomness_check.load_state_dict(torch.load("models/gnn_badrandom_modelf.pth"))
+# reentrancy_check.load_state_dict(torch.load("models/gnn_reentrancy_model33.pt"))
+
+
+#  Specify the device (CPU) when loading the models
+badrandomness_check.load_state_dict(torch.load("models/gnn_badrandom_modelf.pth", map_location=torch.device('cpu')))
+reentrancy_check.load_state_dict(torch.load("models/gnn_reentrancy_model33.pt", map_location=torch.device('cpu')))
+
+badrandomness_check.eval()
+reentrancy_check.eval()
+
+
+# === Embedding and Graph Processing ===
+def map_opcode_to_embedding(opcode_sequence):
+    tokens = word_tokenize(opcode_sequence)
+    opcode_sequence = [token.upper() for token in tokens if token.isalnum()]
+    embedding_sequence = [modelWord2Vec.wv[token] for token in opcode_sequence if token in modelWord2Vec.wv]
+    if not embedding_sequence:
+        embedding_sequence = [np.zeros(modelWord2Vec.vector_size)]
+    average_embedding = np.mean(embedding_sequence, axis=0)
+    max_embedding = np.max(embedding_sequence, axis=0)
+    sum_embedding = np.sum(embedding_sequence, axis=0)
+    final_embedding = np.concatenate([average_embedding, max_embedding, sum_embedding])
+    norm = np.linalg.norm(final_embedding)
+    if norm > 0:
+        final_embedding = final_embedding / norm
+    final_embedding = np.resize(final_embedding, (48))
+    return final_embedding
+
+
+def process_block(block):
+    block_opcode = [info[0] for info in block['info']]
+    block_embedding = map_opcode_to_embedding('\n'.join(block_opcode))
+    return block_embedding
+
+
+def process_bytecode(bytecode):
+    cfg = CFG(bytecode)
+    sorted_data_mapping = {
+        str(block): {
+            'pos': block.start.pc,
+            'info': [(instr.mnemonic, instr.description) for instr in block.instructions],
+            'out': [str(out_block) for out_block in block.all_outgoing_basic_blocks],
+        }
+        for block in cfg.basic_blocks
+    }
+    sorted_keys = sorted(sorted_data_mapping.keys(), key=lambda key: sorted_data_mapping[key]['pos'])
+    graph_embedding = [process_block(sorted_data_mapping[key]) for key in sorted_keys]
+    x = torch.tensor(np.vstack(graph_embedding), dtype=torch.float)
+
+    pos_to_idx = {sorted_data_mapping[key]['pos']: idx for idx, key in enumerate(sorted_keys)}
+    edge_index = torch.tensor([
+        [pos_to_idx[sorted_data_mapping[key]['pos']] for key in sorted_keys for _ in sorted_data_mapping[key]['out']],
+        [pos_to_idx[sorted_data_mapping[out_block]['pos']] for key in sorted_keys for out_block in
+         sorted_data_mapping[key]['out']]
+    ], dtype=torch.long)
+
+    return Data(x=x, edge_index=edge_index)
+
+
+def scan_bytecode(bytecode):
+    graph = process_bytecode(bytecode)
+    data_loader = DataLoader([graph], batch_size=1, shuffle=False)
+    final_predictions = []
+
+    for data in data_loader:
+        with torch.no_grad():
+            badrandom_preds = badrandomness_check(data.x, data.edge_index, data.batch)
+            reentrancy_preds = reentrancy_check(data.x, data.edge_index, data.batch)
+
+            badrandom_probs = torch.softmax(badrandom_preds, dim=1)
+            reentrancy_probs = torch.softmax(reentrancy_preds, dim=1)
+
+            if badrandom_probs[0][1] > 0.65:
+                final_predictions.append("Bad Randomness")
+            if reentrancy_probs[0][0] > 0.5:
+                final_predictions.append("Reentrancy")
+
+    return final_predictions
+
+
+# === Compilation Helpers ===
+def extract_solidity_version(source):
+    match = re.search(r'pragma solidity\s+([^;]+);', source)
+    if match:
+        version_spec = match.group(1).strip()
+        version_numbers = re.findall(r'\d+\.\d+\.\d+', version_spec)
+        if version_numbers:
+            return version_numbers[0]
+    return None
+
+
+def compile_solidity_to_bytecode(source_code):
+    version = extract_solidity_version(source_code)
+    version = version if version else "0.8.0"
+    install_solc(version)
+    set_solc_version(version)
+    compiled_sol = compile_source(source_code, output_values=['abi', 'bin'])
+    contract_id, contract_interface = next(iter(compiled_sol.items()))
+    return contract_interface['bin']
+
+
+def scan_file(name, mode, file_path, contract_content, usrId):
+
+    message = ''
+
+    contract_name = name
+    file_name = None
+    contract_content_text = None
+    # status = 0
+    vulnerability_found = ''
+    vulnerability_count = 0
+    report = ''
+    # contract_type = mode
+
+    # 'security_score',
+    # 'threat_score',
+
+    if mode == 1:
+        if contract_content is None:
+            message = "Paste the contract's raw bytecode: "
+            return None, message
+        else:
+            bytecode = contract_content
+            contract_content_text = contract_content
+    elif mode == 2:
+        if file_path is None:
+            message = "enter the contract's raw bytecode: "
+            return None, message
+        else:
+            file_name = file_path
+            path = file_path.strip()
+            with open(path, 'r') as f:
+                source_code = f.read()
+            contract_content_text = source_code
+            bytecode = compile_solidity_to_bytecode(source_code)
+    else:
+        message = "Paste the contract's raw bytecode: "
+        return None, message
+
+    try:
+        results = scan_bytecode(bytecode)
+        if results:
+            status = 1
+            for label in results:
+                vulnerability_found = f"{vulnerability_found} {label} -"
+                print(f" - {label}")
+            vulnerability_count = len(results)
+
+            if "Reentrancy" in results:
+                txt = "\n -Reentrancy is when a contract makes an external call before updating state. This may lead to repeated calls and fund drainage."
+                report = f"{report} {txt} -"
+                print(txt)
+
+            if "Bad Randomness" in results:
+                txt = "\n-Bad Randomness happens when contracts use predictable sources (e.g., block.timestamp) to generate random values. Attackers can exploit this."
+                report = f"{report} {txt}"
+                print(txt)
+
+        else:
+            status = 2
+            report = "🎉 No vulnerabilities detected."
+
+        content = {
+            "contract_name": contract_name,
+            "contract_file_name": file_name,
+            "contract_content_text": contract_content_text,
+            "vulnerability_count": vulnerability_count,
+            "Vulnerability_found": vulnerability_found,
+            "report": report,
+            "status": status,
+            "contract_type": mode,
+            "userId": usrId,
+        }
+
+        saved_obj, success_msg = save_report(myData=content)
+        if success_msg == 'success':
+            return saved_obj, message
+        else:
+            return None, message
+
+
+
+    except Exception as e:
+        message = f"🚨 Error: {e}"
+        print(message)
+        return None, message
+
+
+
+
+def save_report(myData):
+    print('save_report')
+
+    serializer = SaveReportSerializer(data=myData)
+    try:
+        if serializer.is_valid():
+            try:
+                obj = serializer.save()
+                return obj, 'success'
+            except Exception as e:
+                print(str(e))
+                return None, str(e)
+        else:
+            print(str(serializer.errors))
+            return None, str(serializer.errors)
+    except Exception as e:
+        print(str(e))
+        return None,  str(e)
+
+
+
+
+
+
+
+
+
+
+
+#
+# # === Main CLI Driver ===
+# def main():
+#     print("Smart Contract Vulnerability Scanner (Reentrancy & Bad Randomness)")
+#     mode = input("Choose mode: [1] Raw Bytecode  [2] Solidity Source File: ").strip()
+#
+#     if mode == '1':
+#         bytecode = input("Paste the contract's raw bytecode: ").strip()
+#     elif mode == '2':
+#         path = input("Enter path to Solidity (.sol) file: ").strip()
+#         with open(path, 'r') as f:
+#             source_code = f.read()
+#         bytecode = compile_solidity_to_bytecode(source_code)
+#     else:
+#         print("Invalid option.")
+#         return
+#
+#     try:
+#         results = scan_bytecode(bytecode)
+#         if results:
+#             print("\n🛡️ Vulnerabilities Found:")
+#             for label in results:
+#                 print(f" - {label}")
+#             print(f"\nTotal: {len(results)} vulnerabilities found.")
+#
+#             if "Reentrancy" in results:
+#                 print("\n[INFO] Reentrancy is when a contract makes an external call before updating state. This may lead to repeated calls and fund drainage.")
+#             if "Bad Randomness" in results:
+#                 print("\n[INFO] Bad Randomness happens when contracts use predictable sources (e.g., block.timestamp) to generate random values. Attackers can exploit this.")
+#         else:
+#             print("🎉 No vulnerabilities detected.")
+#     except Exception as e:
+#         print(f"🚨 Error: {e}")
+#
+# if __name__ == "__main__":
+#     main()

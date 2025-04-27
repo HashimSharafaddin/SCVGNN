@@ -1,0 +1,123 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} UI Typography {% endblock %}
+
+<!-- Specific Page CSS goes HERE  -->
+{% block stylesheets %}{% endblock stylesheets %}
+
+{% block content %}
+
+    <div class="py-4">
+
+
+
+        <div class="d-flex justify-content-between w-100 flex-wrap">
+            <div class="mb-3 mb-lg-0">
+                <h1 class="h4">Contract Scan Result</h1>
+            </div>
+
+        </div>
+    </div>
+
+
+
+
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="card border-0 shadow components-section">
+                <div class="card-body">
+                    <!-- Title  -->
+                    <div class="row">
+                        <div class="col-md-4">
+{#                            <div class="mb-5">#}
+
+                                {% if scan_result %}
+                                    <h2 class="h5 mb-3">Name : {{ scan_result.contract_name }}</h2>
+                                {% else %}
+                                    <h2 class="h5 mb-3">No scan results available</h2>
+                                {% endif %}
+{#                            </div>#}
+                        </div>
+                    </div>
+
+
+
+                    <div class="row py-3 align-items-center">
+                        <div class="col-sm-2">
+                            <small class="text text-muted">Status</small>
+                        </div>
+
+                        {% if scan_result.status == 0 %}
+
+                            <div class="col-sm-2">
+                                <small class="text-uppercase text-muted">Fine</small>
+                            </div>
+
+                        {% elif scan_result.status == 1  %}
+                            <div class="col-sm-10">
+                                <p class="text-danger mb-0">Danger</p>
+                            </div>
+                        {% else  %}
+
+                            <div class="col-sm-10">
+                                <p class="text-info mb-0">Not valid</p>
+                            </div>
+                        {% endif %}
+
+
+                    </div>
+
+
+
+                    <div class="row py-3 align-items-center">
+                        <div class="col-sm-2">
+                            <small class="text text-muted">Vulnerability Count</small>
+                        </div>
+
+                        <div class="col-sm-10">
+                            <p class="text-black mb-0">{{ scan_result.vulnerability_count }}</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="row py-3 align-items-center">
+                        <div class="col-sm-2">
+                            <small class="text text-muted">Vulnerability Found</small>
+                        </div>
+
+                        <div class="col-sm-10">
+                            <p class="text-black mb-0">{{ scan_result.Vulnerability_found }}</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="row mb-4 mb-lg-5">
+                        <div class="col-md-5">
+                            <div class="mb-3">
+                                <span class="h6 fw-bold">Report</span>
+                            </div>
+                            <p>
+                            {{ scan_result.report }}
+                            </p>
+                        </div>
+
+{#                        <div class="col-md-6">#}
+{#                            <div class="mt-5 mb-3 mt-sm-0">#}
+{#                                <span class="h6 fw-bold">Lead paragraph</span>#}
+{#                            </div>#}
+{#                            <p class="lead">Start your development with a Pixel Design System for Bootstrap 4.Themesberg makes beautiful products to help people with creative ideas succeed.Our company empowers millions of people.</p>#}
+{#                        </div>#}
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock content %}
+
+<!-- Specific Page JS goes HERE  -->
+{% block javascripts %}{% endblock javascripts %}

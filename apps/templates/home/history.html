@@ -1,0 +1,185 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} History {% endblock %}
+
+<!-- Specific Page CSS goes HERE  -->
+{% block stylesheets %}{% endblock stylesheets %}
+
+{% block content %}
+
+
+  <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center py-4">
+      <div class="d-block mb-4 mb-md-0">
+
+          <h2 class="h4">Scan History</h2>
+      </div>
+
+  </div>
+  
+  <div class="table-settings mb-4">
+      <div class="row align-items-center justify-content-between">
+          <div class="col col-md-6 col-lg-3 col-xl-4">
+              <div class="input-group me-2 me-lg-3 fmxw-400">
+                  <span class="input-group-text">
+                      <svg class="icon icon-xs" x-description="Heroicon name: solid/search" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                          <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"></path>
+                      </svg>
+                  </span>
+                  <input type="text" class="form-control" placeholder="Search Contract" id="search-input">
+
+              </div>
+          </div>
+
+
+      </div>
+  </div>
+  
+  <div class="card card-body border-0 shadow table-wrapper table-responsive">
+      <table class="table table-hover">
+          <thead>
+              <tr>
+{#                  <th class="border-gray-200">#</th>#}
+                  <th class="border-gray-200">Name</th>
+                  <th class="border-gray-200">Date</th>
+                  <th class="border-gray-200">Status</th>
+                  <th class="border-gray-200">Vulnerability count</th>
+                  <th class="border-gray-200">Vulnerability found</th>
+
+                  <th class="border-gray-200">Action</th>
+              </tr>
+          </thead>
+
+
+          <tbody id="history-table-body">
+
+          {% include 'home/history_table_rows.html' %}
+
+
+          {#          {% for history_item in history_list %}#}
+{#              <tr>#}
+{#                  <td>#}
+{#                      <a href="#" class="fw-bold">{{ history_item.id }}</a>#}
+{#                  </td>#}
+{#                  <td>#}
+{#                      <span class="fw-normal">{{ history_item.contract_name }}</span>#}
+{#                  </td>#}
+{#                  <td><span class="fw-normal">{{ history_item.createDate|date:"d M Y" }}</span></td>#}
+{##}
+{#                  <td>#}
+{#                      {% if history_item.status == 0 %}#}
+{#                          <span class="fw-bold text-success">Fine</span>#}
+{#                      {% elif history_item.status == 1  %}#}
+{#                          <span class="fw-bold text-warning">Danger</span>#}
+{##}
+{#                      {% else  %}#}
+{#                          <span class="fw-bold text-success">Not valid</span>#}
+{#                      {% endif %}#}
+{#                  </td>#}
+{##}
+{#                  <td><span class="fw-bold">{{ history_item.vulnerability_count }}</span></td>#}
+{#                  <td><span class="fw-bold">{{ history_item.Vulnerability_found }}</span></td>#}
+{#                  <td>#}
+{##}
+{##}
+{##}
+{#                      <a class="btn btn-sm btn-primary me-1" href="/scan_results/?result={{ history_item.id }}">#}
+{#                          <i class="fas fa-eye me-1"></i>#}
+{#                      </a>#}
+{##}
+{#                      <button class="btn btn-sm btn-danger delete-button" data-id="{{ history_item.id }}">#}
+{#                          <i class="fas fa-trash-alt me-1"></i>#}
+{#                      </button>#}
+{#                  </td>#}
+{##}
+{#              </tr>#}
+{#          {% empty %}#}
+{#              <tr>#}
+{#                  <td colspan="7" class="text-center">No Items available</td>#}
+{#              </tr>#}
+{#          {% endfor %}#}
+
+
+          </tbody>
+      </table>
+{#      <div class="card-footer px-3 border-0 d-flex flex-column flex-lg-row align-items-center justify-content-between">#}
+{#          <nav aria-label="Page navigation example">#}
+{#              <ul class="pagination mb-0">#}
+{#                  <li class="page-item">#}
+{#                      <a class="page-link" href="#">Previous</a>#}
+{#                  </li>#}
+{#                  <li class="page-item">#}
+{#                      <a class="page-link" href="#">1</a>#}
+{#                  </li>#}
+{#                  <li class="page-item active">#}
+{#                      <a class="page-link" href="#">2</a>#}
+{#                  </li>#}
+{#                  <li class="page-item">#}
+{#                      <a class="page-link" href="#">3</a>#}
+{#                  </li>#}
+{#                  <li class="page-item">#}
+{#                      <a class="page-link" href="#">4</a>#}
+{#                  </li>#}
+{#                  <li class="page-item">#}
+{#                      <a class="page-link" href="#">5</a>#}
+{#                  </li>#}
+{#                  <li class="page-item">#}
+{#                      <a class="page-link" href="#">Next</a>#}
+{#                  </li>#}
+{#              </ul>#}
+{#          </nav>#}
+{#          <div class="fw-normal small mt-4 mt-lg-0">Showing <b>5</b> out of <b>25</b> entries</div>#}
+{#      </div>#}
+  </div>
+
+    <script>
+
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const deleteButtons = document.querySelectorAll('.delete-button');
+
+            deleteButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const itemId = this.getAttribute('data-id');
+
+                    if (confirm('Are you sure you want to delete this item?')) {
+                        fetch(`/delete_history_item/${itemId}/`, {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRFToken': '{{ csrf_token }}',
+                                'Content-Type': 'application/json',
+                            },
+                        })
+                            .then(response => {
+                                if (response.ok) {
+                                    this.closest('tr').remove();  // remove the table row
+                                } else {
+                                    alert('Error deleting item.');
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error:', error);
+                                alert('Error deleting item.');
+                            });
+                    }
+                });
+            });
+        });
+
+        document.getElementById('search-input').addEventListener('input', function () {
+            const query = this.value;
+
+            fetch(`/search_history/?q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('history-table-body').innerHTML = data.html;
+                });
+        });
+
+    </script>
+
+    {% include 'includes/scripts.html' %}
+
+{% endblock content %}
+
+<!-- Specific Page JS goes HERE  -->
+{% block javascripts %}{% endblock javascripts %}

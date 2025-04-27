@@ -104,7 +104,7 @@ def scan_page(request):
         if isinstance(scan_result, ContractScanReport):
             return redirect(f'/scan_results/?result={scan_result.id}')
         else:
-            form = ScanFileForm(request.POST, request.FILES)
+            form = ScanFileForm()
             context.update({
                 'form': form,
                 'scan_result': scan_result

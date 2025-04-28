@@ -170,7 +170,7 @@ def show_scan_results(request):
 
 
 def history_page(request):
-    history_list = ContractScanReport.objects.all()  # Get all invoices
+    history_list = ContractScanReport.objects.all().order_by('-id')  # Get all invoices
     context = {'segment': 'history', 'history_list': history_list}
 
     return render(request, 'home/history.html', context)
@@ -178,7 +178,7 @@ def history_page(request):
 
 def search_history(request):
     query = request.GET.get('q', '')
-    history_list = ContractScanReport.objects.filter(contract_name__icontains=query)
+    history_list = ContractScanReport.objects.filter(contract_name__icontains=query).order_by('-id')
 
     html = render_to_string('home/history_table_rows.html', {'history_list': history_list})
     return JsonResponse({'html': html})

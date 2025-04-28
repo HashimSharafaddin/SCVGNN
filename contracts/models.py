@@ -6,7 +6,7 @@ from users.models import CustomUser
 
 class ContractScanReport(models.Model):
     id = models.AutoField(primary_key=True)
-    # reportDetections = models.JSONField(db_column='report_detections', blank=True, null=True)
+    reportDetections = models.JSONField(db_column='report_detections', blank=True, null=True)
     contract_name = models.TextField(blank=True, null=False)
     contract_file_name = models.TextField(blank=True, null=True)
     contract_content_text = models.TextField(blank=True, null=True)

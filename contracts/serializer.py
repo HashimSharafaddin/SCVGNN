@@ -17,6 +17,7 @@ class SaveReportSerializer(serializers.ModelSerializer):
             'vulnerability_count',
             'status',
             'report',
+            'reportDetections',
             'security_score',
             'threat_score',
             'contract_type',
@@ -29,6 +30,7 @@ class SaveReportSerializer(serializers.ModelSerializer):
         validated_data.pop('id', None)
         validated_data['contract_name'] = self.initial_data.get('contract_name')
         validated_data['createdUser'] = CustomUser.objects.get(id=self.initial_data.get('userId'))
+        validated_data['reportDetections'] = self.initial_data.get('reportDetections')
 
         return super().create(validated_data)
 

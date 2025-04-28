@@ -1,5 +1,9 @@
 {% for history_item in history_list %}
     <tr>
+        <td>
+            <span class="fw-normal">{{ forloop.counter }}</span>
+{#            <a href="#" class="text-primary fw-bold"></a> #}
+        </td>
 
         <td>
             <span class="fw-normal">{{ history_item.contract_name }}</span>
@@ -18,7 +22,6 @@
         </td>
 
         <td><span class="fw-bold">{{ history_item.vulnerability_count }}</span></td>
-        <td><span class="fw-bold">{{ history_item.Vulnerability_found }}</span></td>
         <td>
 
 
@@ -35,47 +38,6 @@
     </tr>
 {% empty %}
     <tr>
-        <td colspan="7" class="text-center">No invoices available</td>
+        <td colspan="7" class="text-center">No Contracts available</td>
     </tr>
 {% endfor %}
-
-{#<script>#}
-{#    function attachDeleteListeners() {#}
-{#        const deleteButtons = document.querySelectorAll('.delete-button');#}
-{##}
-{##}
-{#        deleteButtons.forEach(button => {#}
-{#            button.addEventListener('click', function() {#}
-{#                const itemId = this.getAttribute('data-id');#}
-{#                const buttonElement = this;  // <--- save reference to 'this'#}
-{##}
-{#                if (confirm('Are you sure you want to delete this item?')) {#}
-{#                    fetch(`/delete_history_item/${itemId}/`, {#}
-{#                        method: 'POST',#}
-{#                        headers: {#}
-{#                            'X-CSRFToken': '{{ csrf_token }}',#}
-{#                            'Content-Type': 'application/json',#}
-{#                        },#}
-{#                    })#}
-{#                        .then(response => {#}
-{#                            if (response.ok) {#}
-{#                                buttonElement.closest('tr').remove();  // <--- use saved button#}
-{#                            } else {#}
-{#                                alert('Error deleting item.');#}
-{#                            }#}
-{#                        })#}
-{#                        .catch(error => {#}
-{#                            console.error('Error:', error);#}
-{#                            alert('Error deleting item.');#}
-{#                        });#}
-{#                }#}
-{#            });#}
-{#        });#}
-{#    }#}
-{##}
-{#    // Attach after page is ready#}
-{#    document.addEventListener('DOMContentLoaded', function() {#}
-{#        attachDeleteListeners();#}
-{#    });#}
-{#</script>#}
-

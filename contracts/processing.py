@@ -82,6 +82,7 @@ def scan_bytecode(bytecode):
     graph = process_bytecode(bytecode)
     data_loader = DataLoader([graph], batch_size=1, shuffle=False)
     final_predictions = []
+    detections = []
 
     for data in data_loader:
         with torch.no_grad():
@@ -91,12 +92,34 @@ def scan_bytecode(bytecode):
             badrandom_probs = torch.softmax(badrandom_preds, dim=1)
             reentrancy_probs = torch.softmax(reentrancy_preds, dim=1)
 
+
             if badrandom_probs[0][1] > 0.65:
+                conf = round(((badrandom_probs[0][1]).item()*100), 2)
+                severity = get_severity(conf)
+                severity_color = get_severity_color(conf)
+                detections.append({"type": "Bad_Randomness",
+                                   "class_name": "Bad Randomness",
+                                   "severity": severity,
+                                   "severity_color": severity_color,
+                                   "confidence":  conf,
+                                   "desc" : " Reentrancy is when a contract makes an external call before updating state. This may lead to repeated calls and fund drainage."})
                 final_predictions.append("Bad Randomness")
+
             if reentrancy_probs[0][0] > 0.5:
+                conf = round(((reentrancy_probs[0][0]).item()*100), 2)
+                severity = get_severity(conf)
+                severity_color = get_severity_color(conf)
+                detections.append({"type": "Reentrancy",
+                                   "class_name": "Reentrancy",
+                                   "severity": severity,
+                                   "severity_color": severity_color,
+                                   "confidence":  conf,
+                                   "desc" : "\n - Bad Randomness happens when contracts use predictable sources (e.g., block.timestamp) to generate random values. Attackers can exploit this."
+                                   })
                 final_predictions.append("Reentrancy")
 
-    return final_predictions
+    return detections
+    # return final_predictions
 
 
 # === Compilation Helpers ===
@@ -132,6 +155,7 @@ def scan_file(name, mode, file_path, contract_content, usrId):
     report = ''
     # 'security_score',
     # 'threat_score',
+    detections = []
 
     if mode == 1:
         if contract_content is None:
@@ -160,21 +184,26 @@ def scan_file(name, mode, file_path, contract_content, usrId):
 
     try:
         results = scan_bytecode(bytecode)
+        print(f" - {results}")
         if results:
             status = 1
             for label in results:
-                vulnerability_found = f"{vulnerability_found} {label} -"
+                detections.append(label)
+                if vulnerability_found == '':
+                    vulnerability_found = label['class_name']
+                else:
+                    vulnerability_found = f"{vulnerability_found} - {label['class_name']}"
                 print(f" - {label}")
             vulnerability_count = len(results)
 
             if "Reentrancy" in results:
-                txt = "\n -Reentrancy is when a contract makes an external call before updating state. This may lead to repeated calls and fund drainage."
-                report = f"{report} {txt} -"
+                txt = "\n - Reentrancy is when a contract makes an external call before updating state. This may lead to repeated calls and fund drainage."
+                report = f"{report} \n  {txt}"
                 print(txt)
 
             if "Bad Randomness" in results:
-                txt = "\n-Bad Randomness happens when contracts use predictable sources (e.g., block.timestamp) to generate random values. Attackers can exploit this."
-                report = f"{report} {txt}"
+                txt = "\n - Bad Randomness happens when contracts use predictable sources (e.g., block.timestamp) to generate random values. Attackers can exploit this."
+                report = f"{report} \n  {txt}"
                 print(txt)
 
         else:
@@ -189,6 +218,7 @@ def scan_file(name, mode, file_path, contract_content, usrId):
             "Vulnerability_found": vulnerability_found,
             "report": report,
             "status": status,
+            "reportDetections": detections,
             "contract_type": mode,
             "userId": usrId,
         }
@@ -233,9 +263,35 @@ def save_report(myData):
 
 
 
+# Your Security Score is LOW
+#
+# The SolidityScan score is calculated based on lines of code and weights assigned to each issue depending on the severity and confidence. To improve your score, view the detailed result and leverage the remediation solutions provided.
+
+# Severity
 
 
+def get_severity(score):
+    if 60 < score < 70:
+        return 'Low'
+    elif 70 <= score < 80:
+        return 'Medium'
+    elif 80 <= score < 90:
+        return 'Critical'
+    elif 90 <= score < 100:
+        return 'High'
+    else: return 'Normal'
 
+
+def get_severity_color(score):
+    if 60 < score < 70:
+        return '#68FF88'
+    elif 70 <= score < 80:
+        return '#FFFB87'
+    elif 80 <= score < 90:
+        return '#530900'
+    elif 90 <= score < 100:
+        return '#FF2211'
+    else: return '#68FF88'
 
 
 #

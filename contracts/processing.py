@@ -286,7 +286,7 @@ def get_severity_color(score):
     if 60 < score < 70:
         return '#68FF88'
     elif 70 <= score < 80:
-        return '#FFFB87'
+        return '#FFFB89'
     elif 80 <= score < 90:
         return '#530900'
     elif 90 <= score < 100:

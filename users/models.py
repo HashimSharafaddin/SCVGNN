@@ -4,16 +4,11 @@ from django.conf import settings
 from django.contrib.auth.base_user import AbstractBaseUser
 from django.contrib.auth.models import PermissionsMixin, Permission, Group
 from django.db import models
-
-# Create your models here.
 from django.utils import timezone
 
 
 class CustomUser(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField(unique=True, null=True, blank=True)
-    # mobile = models.CharField(max_length=15, unique=True, blank=False, editable=False)
-    # first_name = models.CharField(max_length=150)
-    # last_name = models.CharField(max_length=150)
     username = models.CharField(max_length=150)
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False, editable=False)

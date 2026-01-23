@@ -1,170 +1,165 @@
 {% extends "layouts/base.html" %}
 
-{% block title %} UI Typography {% endblock %}
+{% block title %} Scan Result {% endblock %}
 
 <!-- Specific Page CSS goes HERE  -->
 {% block stylesheets %}{% endblock stylesheets %}
 
 {% block content %}
 
-    <div class="py-4">
+  <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center py-4">
+    <div class="d-block">
+      <h2 class="h4 mb-1">Scan result</h2>
+      <div class="app-help">
+        {% if scan_result %}Created {{ scan_result.createDate|date:"d M Y" }}{% endif %}
+      </div>
+    </div>
+    <div class="btn-toolbar mb-2 mb-md-0">
+      <a href="{% url 'scan_page' %}" class="btn btn-sm btn-gray-800 me-2">
+        <i class="fa-solid fa-magnifying-glass me-2"></i>New scan
+      </a>
+      <a href="{% url 'history_page' %}" class="btn btn-sm btn-outline-gray-600">
+        <i class="fa-solid fa-clock-rotate-left me-2"></i>History
+      </a>
+    </div>
+  </div>
 
-        <div class="d-flex justify-content-between w-100 flex-wrap">
-            <div class="mb-3 mb-lg-0">
-                <h1 class="h4">Contract Scan Result</h1>
+  {% if not scan_result %}
+    <div class="alert alert-warning" role="alert">No scan results available.</div>
+  {% else %}
+    <div class="row g-4 mb-4">
+      <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h3 class="h5 mb-1">{{ scan_result.contract_name }}</h3>
+                <div class="app-help">Report #{{ scan_result.id }}</div>
+              </div>
+              <div>
+                {% if scan_result.status == 0 %}
+                  <span class="badge bg-success">Fine</span>
+                {% elif scan_result.status == 1 %}
+                  <span class="badge bg-danger">Danger</span>
+                {% else %}
+                  <span class="badge bg-secondary">Not valid</span>
+                {% endif %}
+              </div>
             </div>
 
-        </div>
-    </div>
+            <hr class="my-3">
 
-
-
-
-    <div class="row">
-
-        <div class="col-12 mb-4">
-            <div class="card border-0 shadow components-section">
-                <div class="card-body">
-
-
-
-                    <!-- Name  -->
-                    <div class="row">
-                        <div class="col-md-4">
-                                {% if scan_result %}
-                                    <h2 class="h4 mb-3">{{ scan_result.contract_name }}</h2>
-                                {% else %}
-                                    <h2 class="h5 mb-3">No scan results available</h2>
-                                {% endif %}
-                        </div>
-
-
-                        <span class="fw-normal">{{ scan_result.createDate|date:"d M Y" }}</span>
-                    </div>
-
-
-
-                    <div class="row py-3 align-items-center">
-
-                        <div class="col-sm-2">
-                            <span class="h6 fw-bold">Status</span>
-                        </div>
-
-                        {% if scan_result.status == 0 %}
-
-                            <div class="col-sm-2">
-                                <small class="text-uppercase text-muted">Fine</small>
-                            </div>
-
-                        {% elif scan_result.status == 1  %}
-                            <div class="col-sm-10">
-                                <p class="text-danger mb-0">Danger</p>
-                            </div>
-                        {% else  %}
-
-                            <div class="col-sm-10">
-                                <p class="text-info mb-0">Not valid</p>
-                            </div>
-                        {% endif %}
-                    </div>
-
-
-                    <div class="row py-3 align-items-center">
-                        <div class="col-sm-2">
-                            <span class="h6 fw-bold">Vulnerability Count</span>
-                        </div>
-                        <div class="col-sm-10">
-                            <p class="text-black mb-0">{{ scan_result.vulnerability_count }}</p>
-                        </div>
-
-                    </div>
-
-
-
-                    {#table#}
-                    <div class="card border-0 shadow mb-4">
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-centered table-nowrap mb-0 rounded">
-                                    <thead class="thead-light">
-                                    <tr>
-                                        <th class="border-0 rounded-start">#</th>
-                                        <th class="border-0">Bug Type</th>
-                                        <th class="border-0">Confidence</th>
-                                        <th class="border-0">Severity</th>
-                                        <th class="border-0">Detection method</th>
-
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-                                    {% for detection in scan_result.reportDetections %}
-
-
-                                        <tr>
-                                            <td><a href="#" class="text-primary fw-bold">{{ forloop.counter }}</a> </td>
-
-                                            <td class="fw-bold d-flex align-items-center"> {{ detection.class_name }} </td>
-
-                                            <td  >{{ detection.confidence }}%</td>
-
-                                            <td class="text-success">
-                                                <div class="d-flex align-items-center">
-                                                    <span class="fw-bold" style="color: {{ detection.severity_color }} ">
-                                                        {{ detection.severity }}
-                                                    </span>
-                                                </div>
-                                            </td>
-
-                                            <td>Automated</td>
-
-                                        </tr>
-
-                                    {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
-
-
-
-                     <div class="row py-3 align-items-center">
-                         <div class="mb-3">
-                             <span class="h6 fw-bold">Vulnerability Details</span>
-                         </div>
-                     </div>
-
-                    {% for detection in scan_result.reportDetections %}
-
-                        <div class="row mb-4 mb-lg-5">
-                            <div class="col-md-6">
-                                <div class="card border-0 shadow mb-4">
-                                    <div class="card-body">
-                                        <div class="mb-3">
-                                            <span class="h5 fw-bold">{{ detection.class_name }}</span>
-                                        </div>
-
-                                        <small class="text text-muted">{{ detection.desc }}</small>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-
-                    {% endfor %}
-
-
-
-
-
-
-
-
-                </div>
+            <div class="row g-3">
+              <div class="col-6">
+                <div class="app-help">Vulnerabilities</div>
+                <div class="h3 mb-0">{{ scan_result.vulnerability_count }}</div>
+              </div>
+              <div class="col-6">
+                <div class="app-help">Security score</div>
+                <div class="h3 mb-0">{{ scan_result.security_score }}</div>
+              </div>
             </div>
+          </div>
         </div>
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h3 class="h6 mb-0">Summary</h3>
+            </div>
+            <div class="app-help mb-3">
+              This report is generated automatically. Use the confidence and severity to prioritize reviews.
+            </div>
+            <div class="row g-3">
+              <div class="col-6">
+                <div class="app-help">Threat score</div>
+                <div class="h3 mb-0">{{ scan_result.threat_score }}</div>
+              </div>
+              <div class="col-6">
+                <div class="app-help">Created</div>
+                <div class="h6 mb-0">{{ scan_result.createDate|date:"d M Y" }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <div class="card border-0 shadow mb-4">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="h6 mb-0">Detections</h3>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+            <tr>
+              <th class="border-gray-200 rounded-start">#</th>
+              <th class="border-gray-200">Bug Type</th>
+              <th class="border-gray-200">Confidence</th>
+              <th class="border-gray-200">Severity</th>
+              <th class="border-gray-200 rounded-end">Method</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for detection in scan_result.reportDetections %}
+              <tr>
+                <td class="fw-semibold">{{ forloop.counter }}</td>
+                <td class="fw-bold">{{ detection.class_name }}</td>
+                <td style="min-width: 200px">
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1" style="height: 8px">
+                      <div class="progress-bar" role="progressbar"
+                           style="width: {{ detection.confidence }}%"
+                           aria-valuenow="{{ detection.confidence }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <span class="fw-semibold">{{ detection.confidence }}%</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="fw-bold" style="color: {{ detection.severity_color }}">{{ detection.severity }}</span>
+                </td>
+                <td>Automated</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" class="text-center py-4">
+                  <div class="fw-semibold mb-1">No detections</div>
+                  <div class="app-help">This report does not include any detection entries.</div>
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow">
+      <div class="card-body">
+        <h3 class="h6 mb-3">Vulnerability details</h3>
+        {% for detection in scan_result.reportDetections %}
+          <div class="border rounded p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="fw-bold">{{ detection.class_name }}</div>
+                <div class="app-help">{{ detection.desc }}</div>
+              </div>
+              <div class="text-end">
+                <div class="app-help">Severity</div>
+                <div class="fw-bold" style="color: {{ detection.severity_color }}">{{ detection.severity }}</div>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="app-help">No details to show.</div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
 
 {% endblock content %}
 

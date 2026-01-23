@@ -9,33 +9,35 @@
 
 
   <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center py-4">
-      <div class="d-block mb-4 mb-md-0">
-
-          <h2 class="h4">Scan History</h2>
-      </div>
-
+    <div class="d-block mb-2 mb-md-0">
+      <h2 class="h4 mb-1">Scan history</h2>
+      <div class="app-help">Search, view, or delete past reports.</div>
+    </div>
+    <div class="btn-toolbar mb-2 mb-md-0">
+      <a href="{% url 'scan_page' %}" class="btn btn-sm btn-gray-800">
+        <i class="fa-solid fa-magnifying-glass me-2"></i>New scan
+      </a>
+    </div>
   </div>
   
   <div class="table-settings mb-4">
-      <div class="row align-items-center justify-content-between">
-          <div class="col col-md-6 col-lg-3 col-xl-4">
-              <div class="input-group me-2 me-lg-3 fmxw-400">
-                  <span class="input-group-text">
-                      <svg class="icon icon-xs" x-description="Heroicon name: solid/search" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                          <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"></path>
-                      </svg>
-                  </span>
-                  <input type="text" class="form-control" placeholder="Search Contract" id="search-input">
-
-              </div>
-          </div>
-
-
+    <div class="row align-items-center justify-content-between g-2">
+      <div class="col-12 col-md-6 col-lg-5">
+        <div class="input-group">
+          <span class="input-group-text">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </span>
+          <input type="text" class="form-control" placeholder="Search by contract name…" id="search-input" autocomplete="off">
+          <span class="input-group-text d-none" id="search-loading" aria-hidden="true">
+            <span class="spinner-border spinner-border-sm"></span>
+          </span>
+        </div>
       </div>
+    </div>
   </div>
   
     <div class="card card-body border-0 shadow table-wrapper table-responsive">
-      <table class="table table-hover">
+      <table class="table table-hover align-middle">
           <thead>
               <tr>
 {#                  <th class="border-gray-200">#</th>#}
@@ -52,8 +54,7 @@
 
 
           <tbody id="history-table-body">
-
-          {% include 'home/history_table_rows.html' %}
+            {% include 'home/history_table_rows.html' %}
 
 
           {#          {% for history_item in history_list %}#}
@@ -131,98 +132,76 @@
 {#          <div class="fw-normal small mt-4 mt-lg-0">Showing <b>5</b> out of <b>25</b> entries</div>#}
 {#      </div>#}
   </div>
-    <script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const notyf = window.Notyf ? new Notyf({ duration: 2200, position: { x: 'right', y: 'top' } }) : null;
 
-        function attachDeleteListeners() {
-            const deleteButtons = document.querySelectorAll('.delete-button');
+      function attachDeleteListeners() {
+        const deleteButtons = document.querySelectorAll('.delete-button');
+        deleteButtons.forEach(button => {
+          button.addEventListener('click', async function () {
+            const itemId = this.getAttribute('data-id');
+            const itemName = this.getAttribute('data-name') || 'this report';
 
-            deleteButtons.forEach(button => {
-                button.addEventListener('click', function() {
-                    const itemId = this.getAttribute('data-id');
-                    if (confirm('Are you sure you want to delete this item?')) {
-                        fetch(`/delete_history_item/${itemId}/`, {
-                            method: 'POST',
-                            headers: {
-                                'X-CSRFToken': '{{ csrf_token }}',
-                                'Content-Type': 'application/json',
-                            },
-                        })
-                            .then(response => {
-                                if (response.ok) {
-                                    this.closest('tr').remove();
-                                } else {
-                                    alert('Error deleting item.');
-                                }
-                            })
-                            .catch(error => {
-                                console.error('Error:', error);
-                                alert('Error deleting item.');
-                            });
-                    }
-                });
-            });
-        }
+            const confirmResult = window.Swal
+              ? await Swal.fire({
+                  title: 'Delete report?',
+                  text: `This will permanently delete ${itemName}.`,
+                  icon: 'warning',
+                  showCancelButton: true,
+                  confirmButtonText: 'Delete',
+                  cancelButtonText: 'Cancel',
+                  confirmButtonColor: '#dc3545'
+                })
+              : { isConfirmed: confirm(`Delete ${itemName}?`) };
 
-        document.addEventListener('DOMContentLoaded', function() {
-            attachDeleteListeners();
+            if (!confirmResult.isConfirmed) return;
 
-            document.getElementById('search-input').addEventListener('input', function () {
-                const query = this.value;
-
-                fetch(`/search_history/?q=${encodeURIComponent(query)}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        document.getElementById('history-table-body').innerHTML = data.html;
-                        attachDeleteListeners(); // <--- RE-ATTACH delete listeners after search
-                    });
-            });
+            try {
+              const response = await fetch(`/delete_history_item/${itemId}/`, { method: 'POST' });
+              if (!response.ok) throw new Error('Delete failed');
+              const row = this.closest('tr');
+              if (row) row.remove();
+              if (notyf) notyf.success('Report deleted');
+            } catch (e) {
+              console.error(e);
+              if (notyf) notyf.error('Error deleting report');
+            }
+          });
         });
+      }
 
+      function setSearching(isSearching) {
+        const el = document.getElementById('search-loading');
+        if (!el) return;
+        el.classList.toggle('d-none', !isSearching);
+      }
 
-        {#document.addEventListener('DOMContentLoaded', function() {#}
-        {#    const deleteButtons = document.querySelectorAll('.delete-button');#}
-        {##}
-        {#    deleteButtons.forEach(button => {#}
-        {#        button.addEventListener('click', function() {#}
-        {#            const itemId = this.getAttribute('data-id');#}
-        {##}
-        {#            if (confirm('Are you sure you want to delete this item?')) {#}
-        {#                fetch(`/delete_history_item/${itemId}/`, {#}
-        {#                    method: 'POST',#}
-        {#                    headers: {#}
-        {#                        'X-CSRFToken': '{{ csrf_token }}',#}
-        {#                        'Content-Type': 'application/json',#}
-        {#                    },#}
-        {#                })#}
-        {#                    .then(response => {#}
-        {#                        if (response.ok) {#}
-        {#                            this.closest('tr').remove();  // remove the table row#}
-        {#                        } else {#}
-        {#                            alert('Error deleting item.');#}
-        {#                        }#}
-        {#                    })#}
-        {#                    .catch(error => {#}
-        {#                        console.error('Error:', error);#}
-        {#                        alert('Error deleting item.');#}
-        {#                    });#}
-        {#            }#}
-        {#        });#}
-        {#    });#}
-        {#});#}
-        {##}
-        {#document.getElementById('search-input').addEventListener('input', function () {#}
-        {#    const query = this.value;#}
-        {##}
-        {#    fetch(`/search_history/?q=${encodeURIComponent(query)}`)#}
-        {#        .then(response => response.json())#}
-        {#        .then(data => {#}
-        {#            document.getElementById('history-table-body').innerHTML = data.html;#}
-        {#        });#}
-        {#});#}
+      let searchTimer = null;
+      const searchInput = document.getElementById('search-input');
+      const tbody = document.getElementById('history-table-body');
 
-    </script>
+      attachDeleteListeners();
 
-    {% include 'includes/scripts.html' %}
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          const query = this.value || '';
+          if (searchTimer) clearTimeout(searchTimer);
+          searchTimer = setTimeout(async () => {
+            setSearching(true);
+            try {
+              const response = await fetch(`/search_history/?q=${encodeURIComponent(query)}`);
+              const data = await response.json();
+              if (tbody) tbody.innerHTML = data.html;
+              attachDeleteListeners();
+            } finally {
+              setSearching(false);
+            }
+          }, 250);
+        });
+      }
+    });
+  </script>
 
 {% endblock content %}
 

@@ -1,11 +1,210 @@
+/* App-level polish layer on top of Volt/Bootstrap */
+
+.content1 {
+  padding: 20px;
+}
+
+@media (min-width: 992px) {
+  .content1 {
+    padding: 28px;
+  }
+}
+
+.app-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.app-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 12px;
+  z-index: 9999;
+}
+
+.app-skip-link:focus {
+  left: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(17, 24, 39, 0.15);
+}
+
+/* Nav */
+.navbar-nav .nav-item .nav-link {
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+
 .navbar-nav .nav-item .nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.1); /* Example: Slightly transparent white */
-  color: #f8f9fa; /* Optional: Change text color on hover */
-  border-radius: 0.25rem; /* Optional: Add a slight rounded border */
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #f8f9fa;
+}
+
+.navbar-nav .nav-item .nav-link.active {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-weight: 700;
 }
 
 /* For dropdown items */
-.dropdown-menu .dropdown-item:hover {
-  background-color: #e9ecef; /* Example: Light gray */
-  color: #212529; /* Optional: Change text color on hover */
+.dropdown-menu .dropdown-item {
+  border-radius: 0.5rem;
+}
+
+.dropdown-menu .dropdown-item:hover,
+.dropdown-menu .dropdown-item:focus {
+  background-color: #f3f4f6;
+  color: #111827;
+}
+
+/* Better focus rings */
+:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, 0.45);
+  outline-offset: 2px;
+}
+
+/* Monospace textarea for contract code */
+.app-code-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  min-height: 280px;
+  resize: vertical;
+}
+
+/* Small helper text spacing */
+.app-help {
+  color: #6b7280;
+}
+
+.text-error {
+  color: #dc3545;
+  font-size: 0.875rem;
+}
+
+/* Index page */
+.index-page .index-navbar {
+  background: rgba(31, 41, 55, 0.12);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.index-page .index-navbar.is-scrolled {
+  background: rgba(31, 41, 55, 0.92);
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+.index-page .index-hero {
+  position: relative;
+  background: radial-gradient(1200px 600px at 15% 10%, rgba(59, 130, 246, 0.30), transparent 60%),
+              radial-gradient(900px 500px at 90% 15%, rgba(13, 202, 240, 0.18), transparent 55%),
+              linear-gradient(180deg, #111827 0%, #0b1220 100%);
+}
+
+.index-page .index-hero-visual {
+  position: relative;
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+@keyframes index-float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+.index-page .index-float {
+  animation: index-float 6.5s ease-in-out infinite;
+}
+
+.index-page .index-card {
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.index-page .index-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 45px rgba(17, 24, 39, 0.14);
+}
+
+.index-page .index-step {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(59, 130, 246, 0.12);
+  color: #1f2937;
+  border: 1px solid rgba(59, 130, 246, 0.18);
+}
+
+/* Reveal animation */
+/* (Global) Reveal animation */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 520ms ease, transform 520ms ease;
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .index-page .index-float {
+    animation: none;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Reusable "hero header" for inner pages (index-like feel) */
+.app-hero {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  padding: 28px;
+  background: radial-gradient(800px 320px at 10% 10%, rgba(59, 130, 246, 0.18), transparent 60%),
+              radial-gradient(600px 260px at 90% 15%, rgba(13, 202, 240, 0.12), transparent 55%),
+              linear-gradient(180deg, #111827 0%, #0b1220 100%);
+  color: #fff;
+}
+
+@media (min-width: 992px) {
+  .app-hero {
+    padding: 34px;
+  }
+}
+
+.app-hero .app-hero-subtitle {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.app-hero .app-hero-actions .btn {
+  border-radius: 12px;
+}
+
+.app-card-hover {
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.app-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 45px rgba(17, 24, 39, 0.14);
+}
+
+.auth-hero {
+  background: radial-gradient(800px 320px at 20% 10%, rgba(59, 130, 246, 0.18), transparent 60%),
+              radial-gradient(600px 260px at 85% 15%, rgba(13, 202, 240, 0.12), transparent 55%),
+              linear-gradient(180deg, #111827 0%, #0b1220 100%);
 }

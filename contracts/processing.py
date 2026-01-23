@@ -7,24 +7,21 @@ from nltk.tokenize import word_tokenize
 from torch_geometric.data import Data
 from torch_geometric.loader import DataLoader
 from solcx import compile_source, install_solc, set_solc_version
-
 from contracts.GraphNN import GNN
 from evm_cfg_builder.cfg import CFG
 
 # === Load Pre-trained Models ===
 from contracts.serializer import SaveReportSerializer
 
-modelWord2Vec = Word2Vec.load("models/word2vec_opcode_16.bin")
+modelWord2Vec = Word2Vec.load("AIModels/word2vec_opcode_16.bin")
 
 badrandomness_check = GNN(hidden_channels=64)
 reentrancy_check = GNN(hidden_channels=64)
-# badrandomness_check.load_state_dict(torch.load("models/gnn_badrandom_modelf.pth"))
-# reentrancy_check.load_state_dict(torch.load("models/gnn_reentrancy_model33.pt"))
 
 
 #  Specify the device (CPU) when loading the models
-badrandomness_check.load_state_dict(torch.load("models/gnn_badrandom_modelf.pth", map_location=torch.device('cpu')))
-reentrancy_check.load_state_dict(torch.load("models/gnn_reentrancy_model33.pt", map_location=torch.device('cpu')))
+badrandomness_check.load_state_dict(torch.load("AIModels/gnn_badrandom_modelf.pth", map_location=torch.device('cpu')))
+reentrancy_check.load_state_dict(torch.load("AIModels/gnn_reentrancy_model33.pt", map_location=torch.device('cpu')))
 
 badrandomness_check.eval()
 reentrancy_check.eval()
@@ -122,7 +119,8 @@ def scan_bytecode(bytecode):
     # return final_predictions
 
 
-# === Compilation Helpers ===
+# Compilation Helpers
+
 def extract_solidity_version(source):
     match = re.search(r'pragma solidity\s+([^;]+);', source)
     if match:
@@ -263,13 +261,7 @@ def save_report(myData):
 
 
 
-# Your Security Score is LOW
-#
-# The SolidityScan score is calculated based on lines of code and weights assigned to each issue depending on the severity and confidence. To improve your score, view the detailed result and leverage the remediation solutions provided.
-
 # Severity
-
-
 def get_severity(score):
     if 60 < score < 70:
         return 'Low'
@@ -293,40 +285,3 @@ def get_severity_color(score):
         return '#FF2211'
     else: return '#68FF88'
 
-
-#
-# # === Main CLI Driver ===
-# def main():
-#     print("Smart Contract Vulnerability Scanner (Reentrancy & Bad Randomness)")
-#     mode = input("Choose mode: [1] Raw Bytecode  [2] Solidity Source File: ").strip()
-#
-#     if mode == '1':
-#         bytecode = input("Paste the contract's raw bytecode: ").strip()
-#     elif mode == '2':
-#         path = input("Enter path to Solidity (.sol) file: ").strip()
-#         with open(path, 'r') as f:
-#             source_code = f.read()
-#         bytecode = compile_solidity_to_bytecode(source_code)
-#     else:
-#         print("Invalid option.")
-#         return
-#
-#     try:
-#         results = scan_bytecode(bytecode)
-#         if results:
-#             print("\n🛡️ Vulnerabilities Found:")
-#             for label in results:
-#                 print(f" - {label}")
-#             print(f"\nTotal: {len(results)} vulnerabilities found.")
-#
-#             if "Reentrancy" in results:
-#                 print("\n[INFO] Reentrancy is when a contract makes an external call before updating state. This may lead to repeated calls and fund drainage.")
-#             if "Bad Randomness" in results:
-#                 print("\n[INFO] Bad Randomness happens when contracts use predictable sources (e.g., block.timestamp) to generate random values. Attackers can exploit this.")
-#         else:
-#             print("🎉 No vulnerabilities detected.")
-#     except Exception as e:
-#         print(f"🚨 Error: {e}")
-#
-# if __name__ == "__main__":
-#     main()

@@ -1,105 +1,59 @@
-<nav class="navbar navbar-top navbar-expand navbar-dashboard navbar-dark ps-0 pe-2 pb-0" style="background-color: #1F2937">
-    <div class="container-fluid px-0">
-        <div class="d-flex justify-content-between w-100" id="navbarSupportedContent">
+{% load static %}
+<nav class="navbar navbar-top navbar-expand-lg navbar-dashboard navbar-dark bg-gray-800 px-3">
+  <div class="container-fluid px-0">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'index' %}">
+      <img src="{% static 'assets/img/brand/app_icon.svg' %}" width="34" height="34" alt="SCVGNN logo">
+      <span class="fw-bold">SCVGNN</span>
+    </a>
 
-            <div class="d-flex align-items-center">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain"
+            aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
 
-                <div class="navbar-collapse collapse me-auto" id="navbar_global">
+    <div class="collapse navbar-collapse" id="navbarMain">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link {% if segment == 'scan' %}active{% endif %}"
+             {% if segment == 'scan' %}aria-current="page"{% endif %}
+             href="{% url 'scan_page' %}">
+            <i class="fa-solid fa-magnifying-glass me-2"></i>Scan
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if segment == 'history' %}active{% endif %}"
+             {% if segment == 'history' %}aria-current="page"{% endif %}
+             href="{% url 'history_page' %}">
+            <i class="fa-solid fa-clock-rotate-left me-2"></i>History
+          </a>
+        </li>
+      </ul>
 
-                     <div class="row">
-                         <div class="col-6 collapse-brand">
-                             <a href=""  >
-                                 <img src="/static/assets/img/brand/app_icon.svg" class="d-block mx-auto mb-3"  width="125" alt="App Logo" style="margin-left: 10px; padding-left: 10px">
-                             </a>
-
-                         </div>
-                         <div class="col-6 collapse-close">
-                             <a href="#navbar_global" class="fas fa-times" data-toggle="collapse" data-target="#navbar_global" aria-controls="navbar_global" aria-expanded="false" title="close" aria-label="Toggle navigation"></a>
-                         </div>
-
-                     </div>
-
-                    <ul class="navbar-nav navbar-nav-hover align-items-lg-center">
-
-                        <li class="nav-item me-2">
-                            <a href="/scan"  class="nav-link"
-                                     style="{% if 'scan' in segment %} color: white; font-weight: bold {% endif %}">
-                                Scan</a>
-
-                        </li>
-
-                        <li class="nav-item me-2">
-
-                            <a href="/history"  class="nav-link"
-                               style="{% if 'history' in segment %} color: white; font-weight: bold {% endif %}">
-                                History</a>
-
-
-                        </li>
-
-
-                              <li class="nav-item me-2">
-                                  <a href="#" class="nav-link">Articles</a>
-                              </li>
-
-{#                              <li class="nav-item me-2">#}
-{#                                  <a href="" class="nav-link">Other Option</a>#}
-{#                              </li>#}
-
-
-                          </ul>
-                      </div>
-
-
-                  </div>
-
-{#/////////////////////////////////////////////////////////////////////////////////////////////////////#}
-
-                    <!-- Navbar links -->
-            <ul class="navbar-nav align-items-center">
-
-
-{#//////////////////////////////////////////////////////////////////////#}
-
-
-                <li class="nav-item dropdown ms-lg-3" style="margin-right: 10px; margin-left: 10px">
-                    <a class="nav-link dropdown-toggle pt-1 px-0" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <div class="media d-flex align-items-center">
-
-
-                          <img class="avatar rounded-circle"
-                               src="/static/assets/img/project-images/person-img.svg"
-                          style="background-color: white"
-                          >
-
-
-                          <div class="media-body ms-2 text-dark align-items-center d-none d-lg-block">
-                            <span class="mb-0 font-small fw-bold text-white-900">
-                              <strong>{{ request.user.username }}</strong>
-{#                              Current User: <strong>{{ request.user.username }}</strong>#}
-                            </span>
-                          </div>
-                        </div>
-                      </a>
-                      <div class="dropdown-menu dashboard-dropdown dropdown-menu-end mt-2 py-1">
-                        <a class="dropdown-item d-flex align-items-center" href="/settings.html">
-                          <svg class="dropdown-icon text-gray-400 me-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"></path></svg>
-                          My Profile
-                        </a>
-
-
-                        <a class="dropdown-item d-flex align-items-center" href="#">
-                          <svg class="dropdown-icon text-gray-400 me-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-2 0c0 .993-.241 1.929-.668 2.754l-1.524-1.525a3.997 3.997 0 00.078-2.183l1.562-1.562C15.802 8.249 16 9.1 16 10zm-5.165 3.913l1.58 1.58A5.98 5.98 0 0110 16a5.976 5.976 0 01-2.516-.552l1.562-1.562a4.006 4.006 0 001.789.027zm-4.677-2.796a4.002 4.002 0 01-.041-2.08l-.08.08-1.53-1.533A5.98 5.98 0 004 10c0 .954.223 1.856.619 2.657l1.54-1.54zm1.088-6.45A5.974 5.974 0 0110 4c.954 0 1.856.223 2.657.619l-1.54 1.54a4.002 4.002 0 00-2.346.033L7.246 4.668zM12 10a2 2 0 11-4 0 2 2 0 014 0z" clip-rule="evenodd"></path></svg>
-                          Support
-                        </a>
-                        <div role="separator" class="dropdown-divider my-1"></div>
-                        <a class="dropdown-item d-flex align-items-center" href="{% url 'logout' %}">
-                          <svg class="dropdown-icon text-danger me-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-                          Logout
-                        </a>
-                      </div>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </nav>
+      <div class="d-flex align-items-center gap-2">
+        {% if request.user.is_authenticated %}
+          <div class="dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 px-0" href="#" role="button"
+               data-bs-toggle="dropdown" aria-expanded="false">
+              <img class="avatar rounded-circle bg-white"
+                   src="{% static 'assets/img/project-images/person-img.svg' %}"
+                   alt="User avatar">
+              <span class="d-none d-lg-inline fw-bold text-white">{{ request.user.username }}</span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end mt-2 py-1">
+              <a class="dropdown-item d-flex align-items-center" href="{% url 'history_page' %}">
+                <i class="fa-solid fa-list-check me-2 text-gray-500"></i>My scans
+              </a>
+              <div role="separator" class="dropdown-divider my-1"></div>
+              <a class="dropdown-item d-flex align-items-center" href="{% url 'logout' %}">
+                <i class="fa-solid fa-right-from-bracket me-2 text-danger"></i>Logout
+              </a>
+            </div>
+          </div>
+        {% else %}
+          <a class="btn btn-sm btn-outline-white" href="{% url 'login' %}">Sign in</a>
+          <a class="btn btn-sm btn-secondary" href="{% url 'register' %}">Create account</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>

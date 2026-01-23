@@ -6,84 +6,134 @@
 {% block stylesheets %}{% endblock stylesheets %}
 
 {% block content %}
+  <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center py-4">
+    <div class="d-block">
+      <h2 class="h4 mb-1">Scan a smart contract</h2>
+      <p class="mb-0 app-help">Upload a Solidity file or paste contract code. You’ll get a report with detections and confidence.</p>
+    </div>
+    <div class="btn-toolbar mb-2 mb-md-0">
+      <a href="{% url 'history_page' %}" class="btn btn-sm btn-outline-gray-600">
+        <i class="fa-solid fa-clock-rotate-left me-2"></i>History
+      </a>
+    </div>
+  </div>
 
-    <main>
-            <section class="vh-lg-100 mt-5 mt-lg-0 bg-soft d-flex align-items-center">
-            <div class="container">
-                <div class="row justify-content-s">
+  <div class="row">
+    <div class="col-12 col-lg-10 col-xl-8">
+      <div class="card border-0 shadow">
+        <div class="card-body p-4 p-lg-5">
 
-
-                    <div class="col-12 d-flex align-items-center justify-content-center">
-                        <div class="signin-inner my-3 my-lg-0 bg-white shadow border-0 rounded p-4 p-lg-5 w-100 fmxw-500">
-                            <h1 class="text-center">Scan</h1>
-
-                            <form method="post" enctype="multipart/form-data">
-                                {% csrf_token %}
-
-                                <div class="mb-3" style="margin-top: 20px">
-                                    {{ form.contract_file.label_tag }}
-                                    {{ form.contract_file }}
-                                    {% if form.contract_file.errors %}
-                                        <div class="alert alert-danger mt-2">
-                                            {% for error in form.contract_file.errors %}
-                                                {{ error }}
-                                            {% endfor %}
-                                        </div>
-                                    {% endif %}
-                                </div>
-
-                                <h2 class="text-center" style="margin: 10px">OR</h2>
-
-                                <div class="my-4">
-                                    {{ form.contract_input.label_tag }}
-                                    {{ form.contract_input }}
-                                    {% if form.contract_input.errors %}
-                                        <div class="alert alert-danger mt-2">
-                                            {% for error in form.contract_input.errors %}
-                                                {{ error }}
-                                            {% endfor %}
-                                        </div>
-                                    {% endif %}
-                                </div>
-
-                                <div class="mb-4">
-                                    {{ form.contract_name.label_tag }}
-                                    {{ form.contract_name }}
-                                    {% if form.contract_name.errors %}
-                                        <div class="alert alert-danger mt-2">
-                                            {% for error in form.contract_name.errors %}
-                                                {{ error }}
-                                            {% endfor %}
-                                        </div>
-                                    {% endif %}
-                                </div>
-
-                                <div class="d-grid">
-                                    <button type="submit" class="btn btn-gray-800">Start scanning</button>
-                                </div>
-                            </form>
-
-                            <div id="scan_results" style="margin-top: 20px">
-                                {% if scan_result %}
-                                    <h4>message:</h4>
-                                    <pre>{{ scan_result }}</pre>
-                                {% endif %}
-                            </div>
-
-
-                        </div>
-                    </div>
-
-
-
-                </div>
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">
+              {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+              {% endfor %}
             </div>
-        </section>
-    </main>
+          {% endif %}
 
+          <form id="scanForm" method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
 
+            <div class="mb-4">
+              {{ form.contract_name.label_tag }}
+              {{ form.contract_name }}
+              {% if form.contract_name.errors %}
+                <div class="invalid-feedback d-block">
+                  {% for error in form.contract_name.errors %}{{ error }}{% endfor %}
+                </div>
+              {% endif %}
+              <div class="form-text app-help">Used to label the report in your history.</div>
+            </div>
 
-    {% include 'includes/scripts.html' %}
+            <ul class="nav nav-pills mb-3" id="scanInputTabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="file-tab" data-bs-toggle="tab" data-bs-target="#file-pane"
+                        type="button" role="tab" aria-controls="file-pane" aria-selected="true">
+                  <i class="fa-solid fa-file-arrow-up me-2"></i>Upload file
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="code-tab" data-bs-toggle="tab" data-bs-target="#code-pane"
+                        type="button" role="tab" aria-controls="code-pane" aria-selected="false">
+                  <i class="fa-solid fa-code me-2"></i>Paste code
+                </button>
+              </li>
+            </ul>
+
+            <div class="tab-content">
+              <div class="tab-pane fade show active" id="file-pane" role="tabpanel" aria-labelledby="file-tab" tabindex="0">
+                <div class="mb-3">
+                  {{ form.contract_file.label_tag }}
+                  {{ form.contract_file }}
+                  {% if form.contract_file.errors %}
+                    <div class="invalid-feedback d-block">
+                      {% for error in form.contract_file.errors %}{{ error }}{% endfor %}
+                    </div>
+                  {% endif %}
+                  <div id="contractFileHelp" class="form-text app-help">Accepted format: <code>.sol</code></div>
+                </div>
+              </div>
+              <div class="tab-pane fade" id="code-pane" role="tabpanel" aria-labelledby="code-tab" tabindex="0">
+                <div class="mb-3">
+                  {{ form.contract_input.label_tag }}
+                  {{ form.contract_input }}
+                  {% if form.contract_input.errors %}
+                    <div class="invalid-feedback d-block">
+                      {% for error in form.contract_input.errors %}{{ error }}{% endfor %}
+                    </div>
+                  {% endif %}
+                  <div class="form-text app-help">Tip: include the full contract; partial snippets may reduce accuracy.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-grid mt-4">
+              <button id="scanSubmitBtn" type="submit" class="btn btn-gray-800 btn-lg">
+                <span class="btn-text">Start scanning</span>
+                <span class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+              </button>
+            </div>
+          </form>
+
+          {% if scan_result %}
+            <div class="mt-4">
+              <div class="alert alert-info mb-0" role="alert">
+                {{ scan_result }}
+              </div>
+            </div>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('scanForm');
+      const submitBtn = document.getElementById('scanSubmitBtn');
+      const spinner = submitBtn ? submitBtn.querySelector('.spinner-border') : null;
+      const fileInput = document.getElementById('formFile');
+      const codeInput = document.getElementById('textarea');
+
+      // Prevent "both fields filled" by clearing the inactive input when switching tabs.
+      const clearFile = () => { if (fileInput) fileInput.value = ''; };
+      const clearCode = () => { if (codeInput) codeInput.value = ''; };
+      const fileTab = document.getElementById('file-tab');
+      const codeTab = document.getElementById('code-tab');
+
+      if (fileTab) fileTab.addEventListener('shown.bs.tab', clearCode);
+      if (codeTab) codeTab.addEventListener('shown.bs.tab', clearFile);
+
+      if (form) {
+        form.addEventListener('submit', function () {
+          if (!submitBtn) return;
+          submitBtn.disabled = true;
+          if (spinner) spinner.classList.remove('d-none');
+        });
+      }
+    })();
+  </script>
 
 {% endblock content %}
 

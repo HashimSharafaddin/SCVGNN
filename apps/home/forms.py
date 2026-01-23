@@ -12,6 +12,7 @@ class ScanFileForm(forms.Form):
                 "class": "form-control",
                 "accept": ".sol",
                 "id": "formFile",
+                "aria-describedby": "contractFileHelp",
 
             }
         ),
@@ -21,10 +22,12 @@ class ScanFileForm(forms.Form):
         label='Paste your contract code here',
         widget=forms.Textarea(
             attrs={
-                "class": "form-control",
-                "rows": 3,
+                "class": "form-control app-code-input",
+                "rows": 14,
                 "id": "textarea",
-                "placeholder": "Enter...",
+                "placeholder": "Paste Solidity code here…",
+                "spellcheck": "false",
+                "autocomplete": "off",
             }
         ),
         required=False)  # Make this optional initially
@@ -35,6 +38,8 @@ class ScanFileForm(forms.Form):
             attrs={
                 "class": "form-control",
                 "id": "usernameValidate",
+                "placeholder": "e.g. MyToken",
+                "autocomplete": "off",
             }
         ),
         required=True)

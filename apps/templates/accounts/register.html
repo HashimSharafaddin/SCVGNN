@@ -8,14 +8,28 @@
 {% block content %}
 
     <main>
-        <section class="vh-lg-100 mt-5 mt-lg-0 bg-soft d-flex align-items-center">
-            <div class="container">
+        <section class="vh-lg-100 d-flex align-items-center auth-hero">
+            <div class="container py-5">
                 <p class="text-center">
 {#                    {{ app_name }}#}
                 </p>
-                <div class="row justify-content-center form-bg-image" data-background-lg="/static/assets/img/illustrations/signin.svg">
-                    <div class="col-12 d-flex align-items-center justify-content-center">
-                        <div class="bg-white shadow border-0 rounded border-light p-4 p-lg-5 w-100 fmxw-500">
+                <div class="row align-items-center justify-content-between g-5">
+
+                    <div class="col-12 col-lg-6">
+                        <div class="reveal">
+                            <div class="badge bg-white text-gray-800 mb-3">
+                                <i class="fa-solid fa-wand-magic-sparkles me-2 text-secondary"></i>{{ app_name }}
+                            </div>
+                            <h1 class="display-6 fw-bolder text-white mb-3">Create your account</h1>
+                            <p class="lead app-hero-subtitle mb-0">{{ app_desc }}</p>
+                            <div class="mt-4 text-white-700 app-help">
+                                You’ll be able to scan contracts, view reports, and keep history in one place.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-5">
+                        <div class="reveal bg-white shadow border-0 rounded border-light p-4 p-lg-5 app-card-hover">
                             <div class="text-center text-md-center mb-4 mt-md-0">
                                 <h1 class="mb-0 h3">
 {#                                    {{ app_desc }}#}

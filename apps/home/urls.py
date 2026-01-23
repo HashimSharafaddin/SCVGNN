@@ -1,5 +1,5 @@
 
-from django.urls import path, re_path
+from django.urls import path
 from apps.home import views
 
 urlpatterns = [
@@ -17,8 +17,5 @@ urlpatterns = [
     path('delete_history_item/<int:item_id>/', views.delete_history_item, name='delete_history_item'),
 
 
-
-    # Matches any html file
-    re_path(r'^.*\.*', views.pages, name='pages'),
 
 ]
